@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>365 Taka Challenge</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="365 Taka">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f0;--card:#fff;--ink:#10231d;--mute:#5d7069;--line:#d5dfda;--go:#08785a;--on:#fff;--hot:#e0a100;--pick:#3457d5;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1512;--card:#14211c;--ink:#e7f1ed;--mute:#91a69e;--line:#27382f;--go:#2fbf8f;--on:#04150f;--pick:#8aa2ff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1512;--card:#14211c;--ink:#e7f1ed;--mute:#91a69e;--line:#27382f;--go:#2fbf8f;--on:#04150f;--pick:#8aa2ff;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Hind Siliguri',system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:16px 16px 120px}
+header,.row,nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}
+h1{font-size:1.15rem;margin:0}h2{font-size:1rem;margin:20px 0 8px}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px}
+button{cursor:pointer;transition:transform .12s}button:active{transform:scale(.94)}:focus-visible{outline:3px solid var(--pick)}
+.main{background:var(--go);border-color:var(--go);color:var(--on);font-weight:600}
+nav{margin:12px 0}nav button{flex:1;padding:7px 4px}nav .is{background:var(--ink);color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:12px}
+.big{font-size:clamp(2.8rem,13vw,4.6rem);font-weight:700;line-height:1.1;color:var(--go)}
+.bar{height:12px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--go);transition:width .7s}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}.stats b{display:block;font-size:1.35rem}small{color:var(--mute)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:7px;margin-top:12px}
+#grid button{padding:6px 2px;line-height:1.2}#grid b{display:block}
+#grid .done{background:var(--go);border-color:var(--go);color:var(--on)}#grid .done small{color:inherit}
+#grid .new{box-shadow:0 0 0 3px var(--hot)}#grid .sel{border:2px solid var(--pick);box-shadow:0 0 0 3px var(--pick)}
+#pick{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));justify-content:center}
+[hidden]{display:none!important}
+.item{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+#chart{display:flex;gap:6px;align-items:flex-end;height:180px;overflow-x:auto}#chart div{flex:1;min-width:52px;text-align:center;font-size:.75rem}#chart i{display:block;background:var(--go);border-radius:6px 6px 0 0}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);max-width:340px;padding:22px}dialog::backdrop{background:#0008}
+#toast{position:fixed;left:16px;right:16px;bottom:90px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;text-align:center;z-index:5}
+.fx{position:fixed;top:-12px;width:8px;height:14px;pointer-events:none;animation:fall 2.8s ease-in forwards;z-index:9}@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.fx{display:none}}
+</style></head><body><main>
+<header><h1>365 Taka Challenge</h1><button id="theme">Light / dark</button></header>
+<nav><button data-v="home" class="is">Challenge</button><button data-v="hist">History</button><button data-v="stat">Stats</button><button data-v="set">Settings</button></nav>
+
+<section id="home">
+<div class="card"><small>Saved so far</small><div class="big" id="total"></div>
+<div id="sub"></div><div class="bar"><i id="prog"></i></div><div class="stats" id="dash"></div><p id="msg"></p></div>
+<div class="row"><select id="filter" aria-label="Filter"><option value="all">All</option><option value="done">Completed</option><option value="left">Remaining</option></select>
+<input id="q" inputmode="numeric" placeholder="Find day or ৳" aria-label="Search" style="width:140px">
+<select id="sort" aria-label="Sort"><option value="1">Day / amount: low to high</option><option value="-1">Day / amount: high to low</option></select></div>
+<div id="grid"></div></section>
+
+<section id="hist" hidden><div class="card"><select id="month" aria-label="Month"></select><div id="list"></div></div></section>
+
+<section id="stat" hidden><div class="card stats" id="nums"></div><div class="card"><h2 style="margin-top:0">Saved per month</h2><div id="chart"></div></div></section>
+
+<section id="set" hidden>
+<div class="card"><h2 style="margin-top:0">Challenge dates</h2><div class="row"><label>Start <input type="date" id="start"></label><label>Target finish <input type="date" id="target"></label></div></div>
+<div class="card"><h2 style="margin-top:0">Daily reminder</h2><div class="row"><label><input type="checkbox" id="on"> On</label><input type="time" id="time" aria-label="Reminder time"><button id="ics">Add to my calendar</button></div>
+<p><small>The in-app reminder only appears while this page is open. For an alert when it’s closed, add the calendar file to your phone. Skipping a day is always fine.</small></p></div>
+<div class="card"><h2 style="margin-top:0">Your data</h2><div class="row"><button id="exp">Export backup</button><label>Restore <input type="file" id="imp" accept=".json,application/json"></label><button id="reset">Reset challenge</button></div><p><small id="where">Saved on this device only. Export a backup now and then.</small></p></div>
+</section>
+</main>
+<div id="pick" class="row" hidden><b id="picked"></b><button id="clear">Clear</button><button class="main" id="save">Mark as saved</button></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="dlg"><h2 id="dt" style="margin-top:0"></h2><p id="dp"></p><div class="row" style="justify-content:flex-end"><button id="no">Cancel</button><button class="main" id="yes"></button></div></dialog>
+<script>
+const $=id=>document.getElementById(id),GOAL=66795,KEY='taka365',DAYS=[...Array(365)].map((_,i)=>i+1),DATE=/^\d{4}-\d\d-\d\d$/;
+const tk=n=>'৳'+n.toLocaleString('en-IN');
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const plus=(s,n)=>new Date(Date.parse(s)+n*864e5).toISOString().slice(0,10);
+const fmt=(s,o={day:'numeric',month:'short',year:'numeric'})=>new Date(s).toLocaleDateString('en-GB',{...o,timeZone:'UTC'});
+const monthName=m=>fmt(m+'-01',{month:'short',year:'numeric'});
+const valid=s=>DATE.test(s)&&!isNaN(Date.parse(s));
+function clean(o){
+  if(!o||typeof o.done!='object'||!o.done)return null;
+  const done={};
+  for(const[k,v]of Object.entries(o.done))if(DAYS.includes(+k)&&v&&valid(v.d))done[+k]={d:v.d,t:+v.t||0};
+  return{done,start:valid(o.start)?o.start:today(),target:valid(o.target)?o.target:plus(today(),364),on:!!o.on,time:/^\d\d:\d\d$/.test(o.time)?o.time:'20:00',u:+o.u||0};
+}
+const load=()=>{try{return clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){return null}};
+let S=load()||clean({done:{}}),sel=new Set(),timer;
+
+const cache=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('This browser is not keeping data. Export a backup.')}};
+const commit=()=>{S.u=Date.now();cache();render()};
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,5000)}
+function ask(title,text,label,fn){$('dt').textContent=title;$('dp').textContent=text;$('yes').textContent=label;$('yes').onclick=()=>{$('dlg').close();fn()};$('dlg').showModal()}
+$('no').onclick=()=>$('dlg').close();
+
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const keys=()=>Object.keys(S.done).map(Number);
+const rows=()=>{let acc=0;return keys().sort((a,b)=>S.done[a].d.localeCompare(S.done[b].d)||S.done[a].t-S.done[b].t).map(n=>({n,d:S.done[n].d,acc:acc+=n}))};
+const tile=(a,b)=>`<div><small>${a}</small><b>${b}</b></div>`;
+
+function render(){
+  const k=keys(),total=sum(k),left=GOAL-total,pct=total/GOAL*100,t=today(),dates=new Set(k.map(n=>S.done[n].d));
+  let d=dates.has(t)?t:plus(t,-1),streak=0;while(dates.has(d)){streak++;d=plus(d,-1)}
+  const toGo=Math.round((Date.parse(S.target)-Date.parse(t))/864e5);
+  $('total').textContent=tk(total);
+  $('sub').textContent=`of ${tk(GOAL)}, ${pct.toFixed(1)}% complete`;
+  $('prog').style.width=pct+'%';
+  $('dash').innerHTML=tile('Still to save',tk(left))+tile('Days completed',k.length)+tile('Days remaining',365-k.length)+tile('Deposit streak',streak+(streak==1?' day':' days'))+tile('Started',fmt(S.start))+tile('Target finish',fmt(S.target)+`<br><small>${toGo>=0?toGo+' days left':'date passed'}</small>`);
+  $('msg').textContent=left?['Every taka counts. Pick an amount that feels easy today.','Small days and big days both move you forward.','No schedule to chase. Save when you can.'][new Date().getDate()%3]:'All 365 days complete. You saved the full ৳66,795!';
+  const f=$('filter').value,q=$('q').value.replace(/\D/g,'');
+  const show=DAYS.filter(n=>(f=='all'||(f=='done')==!!S.done[n])&&String(n).startsWith(q));
+  if($('sort').value<0)show.reverse();
+  const latest=Math.max(0,...k.map(n=>S.done[n].t));
+  $('grid').innerHTML=show.map(n=>{const x=S.done[n];return`<button data-n="${n}" class="${x?'done':sel.has(n)?'sel':''}${x&&(x.d==t||x.t==latest)?' new':''}" aria-pressed="${sel.has(n)}" aria-label="Day ${n}, ${n} taka${x?', completed':''}"><small>${x?'✓ ':''}Day ${n}</small><b>৳${n}</b></button>`}).join('')||'No days match.';
+  $('pick').hidden=!sel.size;
+  $('picked').textContent=`${sel.size} selected, ${tk(sum([...sel]))}`;
+
+  const all=rows(),months={};
+  all.forEach(r=>(months[r.d.slice(0,7)]??=[]).push(r));
+  const m=Object.keys(months).sort().reverse(),cur=$('month').value;
+  $('month').innerHTML='<option value="">All months</option>'+m.map(x=>`<option value="${x}">${monthName(x)}</option>`).join('');
+  $('month').value=m.includes(cur)?cur:'';
+  $('list').innerHTML=m.filter(x=>!$('month').value||x==$('month').value).map(x=>`<h2>${monthName(x)}: ${tk(sum(months[x].map(r=>r.n)))} from ${months[x].length} targets</h2>`+[...months[x]].reverse().map(r=>`<div class="item"><span><b>Day ${r.n}, ${tk(r.n)}</b><br><small>Total then ${tk(r.acc)}</small></span><span class="row"><input type="date" data-date="${r.n}" value="${r.d}" max="${t}" aria-label="Deposit date"><button data-undo="${r.n}">Undo</button></span></div>`).join('')).join('')||'<p>No deposits yet. Tap any day on the Challenge tab to record your first.</p>';
+
+  $('nums').innerHTML=tile('Total saved',tk(total))+tile('Targets completed',k.length)+tile('Average deposit',tk(k.length?Math.round(total/k.length*100)/100:0))+tile('Largest target',k.length?tk(Math.max(...k)):'None yet')+tile('Smallest target',k.length?tk(Math.min(...k)):'None yet')+tile('Remaining',tk(left));
+  const vals=m.slice(0,12).reverse().map(x=>[x,sum(months[x].map(r=>r.n))]),top=Math.max(1,...vals.map(v=>v[1]));
+  $('chart').innerHTML=vals.map(([x,v])=>`<div>${tk(v)}<i style="height:${v/top*120}px"></i>${monthName(x)}</div>`).join('')||'Your monthly bars appear after the first deposit.';
+  for(const id of['start','target','time'])$(id).value=S[id];
+  $('on').checked=S.on;
+}
+
+function party(n){for(let i=0;i<n;i++){const e=document.createElement('i');e.className='fx';e.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 75% 55%);animation-delay:${Math.random()*(n/150)}s`;document.body.append(e);setTimeout(()=>e.remove(),7000)}}
+function complete(){
+  const add=[...sel].filter(n=>!S.done[n]),before=Math.floor(sum(keys())*4/GOAL);
+  add.forEach(n=>S.done[n]={d:today(),t:Date.now()});
+  sel.clear();commit();
+  const after=Math.floor(sum(keys())*4/GOAL);
+  if(after>before){party(after==4?350:90);toast(after==4?'🏆 All 365 days done. ৳66,795 saved. Incredible!':`🎉 ${after*25}% of your goal reached!`)}
+  else toast(`${tk(sum(add))} recorded. Nice work.`);
+}
+const undo=n=>ask(`Undo day ${n}?`,`${tk(n)} will be removed from your total.`,'Undo deposit',()=>{delete S.done[n];commit()});
+
+$('grid').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const n=+b.dataset.n;if(S.done[n])return undo(n);sel.has(n)?sel.delete(n):sel.add(n);render();$('grid').querySelector(`[data-n="${n}"]`)?.focus({preventScroll:true})};
+$('save').onclick=()=>ask(`Save ${tk(sum([...sel]))}?`,`Confirm you have set aside this money for day ${[...sel].sort((a,b)=>a-b).join(', ')}.`,'Mark as saved',complete);
+$('clear').onclick=()=>{sel.clear();render()};
+$('list').onclick=e=>{const n=e.target.dataset.undo;if(n)undo(+n)};
+$('list').onchange=e=>{const n=e.target.dataset.date,v=e.target.value;if(n&&valid(v)&&v<=today()){S.done[n].d=v;commit()}else render()};
+for(const id of['filter','sort','month'])$(id).onchange=render;
+$('q').oninput=render;
+for(const id of['start','target','time','on'])$(id).onchange=e=>{S[id]=id=='on'?e.target.checked:e.target.value;S=clean(S);commit();if(id=='on'&&S.on)try{Notification.requestPermission()}catch(x){}};
+document.querySelector('nav').onclick=e=>{const v=e.target.dataset.v;if(!v)return;document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.v==v?'is':'');document.querySelectorAll('section').forEach(s=>s.hidden=s.id!=v)};
+const root=document.documentElement;
+try{const th=localStorage.getItem(KEY+'t');if(th)root.dataset.theme=th}catch(e){}
+$('theme').onclick=()=>{const dark=root.dataset.theme?root.dataset.theme=='dark':matchMedia('(prefers-color-scheme:dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem(KEY+'t',root.dataset.theme)}catch(e){}};
+
+async function download(name,data,type,share){
+  const file=new File([data],name,{type});
+  if(share&&navigator.canShare?.({files:[file]}))try{return await navigator.share({files:[file]})}catch(e){if(e.name=='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+$('exp').onclick=()=>download(`taka365-backup-${today()}.json`,JSON.stringify(S),'application/json',true);
+$('ics').onclick=()=>{const s=today().replace(/-/g,'')+'T'+S.time.replace(':','')+'00';download('savings-reminder.ics',['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//taka365//EN','BEGIN:VEVENT','UID:taka365-reminder','DTSTAMP:'+s,'DTSTART:'+s,'DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:Savings challenge: save if you can','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Your future self will thank you.','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n'),'text/calendar')};
+$('imp').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  let raw,x;try{raw=JSON.parse(await file.text());x=clean(raw)}catch(err){}
+  if(!x||Object.keys(x.done).length!=Object.keys(raw.done).length)return toast('That file isn’t a valid backup. Nothing changed.');
+  ask('Restore this backup?',`It has ${Object.keys(x.done).length} completed days and replaces your current records.`,'Restore',()=>{S=x;sel.clear();commit()});
+};
+$('reset').onclick=()=>ask('Reset the challenge?','All completed days and history will be erased. Export a backup first if you might want them.','Erase and reset',()=>{S=clean({done:{}});sel.clear();commit()});
+
+function remind(){
+  if(!S.on)return;const d=new Date(),hm=d.toTimeString().slice(0,5);
+  try{if(hm<S.time||localStorage.getItem(KEY+'r')==today())return;localStorage.setItem(KEY+'r',today())}catch(e){return}
+  const open=DAYS.filter(n=>!S.done[n]);if(!open.length)return;
+  const a=open[Math.random()*open.length|0],list=['Your future self will thank you. Save something today!',`৳${a} is waiting for you in your savings challenge!`,'You don’t have to save every day. Just keep moving towards your goal!'],text=list[Math.random()*3|0];
+  toast(text);try{if(Notification.permission=='granted')new Notification(text)}catch(e){}
+}
+onstorage=()=>{const x=load();if(x){S=x;render()}};
+render();remind();navigator.serviceWorker?.register('sw.js');navigator.storage?.persist?.();setInterval(remind,30000);
+</script></body></html>
